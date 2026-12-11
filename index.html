@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quishing Demo — See How QR Phishing Works</title>
+<meta name="claude:search" content="Educational simulation of a QR-code phishing (quishing) attack. Shows a QR code that leads to a fake bank login page or a fake free-WiFi captive portal; after a visitor types fake details, the page reveals on-screen exactly what an attacker would have captured. No real data ever leaves the browser. Looks like a cybersecurity classroom demo or awareness-training tool.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --bg:#0b1020; --panel:#12192e; --panel2:#1a2340; --text:#eaf0ff; --muted:#92a0c4;
+    --accent:#ff4d6d; --accent2:#4da6ff; --good:#3ddc97; --warn:#ffcc4d; --border:#26305a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===================== PERSISTENT DEMO BANNER ===================== -->
+<style>
+  #demo-banner{position:sticky;top:0;z-index:1000;background:linear-gradient(90deg,var(--warn),#ff9f4d);
+    color:#20160a;font-weight:700;text-align:center;padding:10px 14px;font-size:14px;letter-spacing:.3px;
+    box-shadow:0 2px 10px rgba(0,0,0,.3);}
+  #demo-banner span{opacity:.85;font-weight:500}
+</style>
+<div id="demo-banner">⚠️ EDUCATIONAL SIMULATION — NOTHING YOU TYPE HERE IS SENT ANYWHERE <span>· all "captured" data stays in your own browser and is shown back to you ·</span></div>
+
+<!-- ===================== HOME / EXPLAINER VIEW ===================== -->
+<style>
+  #view-home{max-width:760px;margin:0 auto;padding:36px 20px 80px}
+  .eyebrow{color:var(--accent2);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;font-size:12px}
+  h1{font-size:30px;line-height:1.25;margin:8px 0 10px}
+  .lede{color:var(--muted);font-size:16px;line-height:1.6;margin-bottom:28px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:18px}
+  .steps{display:grid;gap:14px;margin:18px 0}
+  .step{display:flex;gap:14px;align-items:flex-start}
+  .step-num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--panel2);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent2);font-size:13px}
+  .step-body b{display:block;margin-bottom:2px}
+  .step-body span{color:var(--muted);font-size:14px}
+  .scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:8px}
+  @media (max-width:560px){.scenario-grid{grid-template-columns:1fr}}
+  .qr-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 16px;background:var(--panel2);
+    border-radius:16px;border:1px dashed var(--accent2)}
+  .qr-wrap h3{margin:0;font-size:14px;color:var(--text)}
+  .qr-wrap .qr-sub{margin:-8px 0 0;font-size:12px;color:var(--muted);text-align:center}
+  #qrcode{background:#fff;padding:14px;border-radius:12px;line-height:0}
+  .qr-caption{color:var(--muted);font-size:13px;text-align:center;max-width:320px}
+  .cta-link{color:var(--accent2);font-weight:600;text-decoration:none;border-bottom:1px solid currentColor}
+  .cta-link:hover{color:#fff}
+  .badge{display:inline-block;background:rgba(255,77,109,.15);color:var(--accent);border:1px solid rgba(255,77,109,.4);
+    padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-left:8px;vertical-align:middle}
+  footer{color:var(--muted);font-size:12px;text-align:center;margin-top:30px;line-height:1.6}
+</style>
+<div id="view-home">
+  <div class="eyebrow">Cybersecurity Awareness Demo</div>
+  <h1>Quishing: how a QR code can steal your information<span class="badge">SIMULATION</span></h1>
+  <p class="lede">This page demonstrates <b>QR code phishing ("quishing")</b> the same way a real attacker would set it up —
+  except nothing you enter ever leaves your browser. Everything "stolen" is displayed right back to you so you can see
+  exactly what an attacker would get.</p>
+
+  <div class="card">
+    <b>How this demo works</b>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body"><b>Scan the QR code below</b><span>with your phone, just like you'd scan one on a poster, counter, or payment sticker.</span></div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body"><b>It opens a fake "bank" login page</b><span>styled to look trustworthy — this is exactly how attackers clone real login pages.</span></div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body"><b>Type any made-up details</b><span>— please don't use your real name, email, or password, even though nothing is transmitted.</span></div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body"><b>See the "attacker's view"</b><span>— a live panel shows exactly what data a real attacker would have just captured, and why it works.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qr-wrap">
+    <h3>🏦 Fake bank login</h3>
+    <div id="qrcode"></div>
+    <div class="qr-caption">Scan with your phone's camera, or <a class="cta-link" href="#login">click here to open it on this device</a>.</div>
+  </div>
+
+  <footer>
+    Built for a classroom / awareness presentation on QR phishing (quishing) and QRLJacking.<br>
+    No network requests are made with any data you type. Source for the real-world technique: NCRP / CERT-style public awareness material.
+  </footer>
+</div>
+
+<!-- ===================== FAKE LOGIN VIEW ===================== -->
+<style>
+  #view-login{display:none;min-height:calc(100vh - 44px);background:linear-gradient(180deg,#eef3fb,#dfe8f7);
+    color:#1b2436;align-items:center;justify-content:center;padding:20px}
+  #view-login.active{display:flex}
+  .bank-card{width:100%;max-width:380px;background:#fff;border-radius:18px;box-shadow:0 20px 50px rgba(20,30,60,.25);
+    overflow:hidden}
+  .bank-top{background:#123a7a;color:#fff;padding:22px 24px 18px;text-align:center}
+  .bank-logo{width:40px;height:40px;border-radius:10px;background:#fff;color:#123a7a;display:inline-flex;
+    align-items:center;justify-content:center;font-weight:900;font-size:18px;margin-bottom:8px}
+  .bank-top h2{margin:4px 0 2px;font-size:18px}
+  .bank-top p{margin:0;font-size:12px;opacity:.8}
+  .bank-body{padding:24px}
+  .fake-url{background:#f3f5fa;border:1px solid #e1e5f0;border-radius:8px;padding:8px 10px;font-size:11px;
+    color:#8894ad;margin-bottom:18px;font-family:monospace;word-break:break-all}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;font-weight:700;color:#55607a;margin-bottom:6px}
+  .field input{width:100%;padding:11px 12px;border:1px solid #d7deec;border-radius:9px;font-size:14px;outline:none}
+  .field input:focus{border-color:#4da6ff}
+  .login-btn{width:100%;padding:12px;border:none;border-radius:9px;background:#123a7a;color:#fff;font-weight:700;
+    font-size:14px;cursor:pointer;margin-top:6px}
+  .login-btn:hover{background:#0d2c5c}
+  .sim-note{font-size:11px;color:#8894ad;text-align:center;margin-top:14px;line-height:1.5}
+  .back-link{display:block;text-align:center;margin-top:16px;color:#4da6ff;font-size:12px;text-decoration:none}
+</style>
+<div id="view-login">
+  <div class="bank-card">
+    <div class="bank-top">
+      <div class="bank-logo">SB</div>
+      <h2>SecureBank Online</h2>
+      <p>Fictional bank — for demo purposes only</p>
+    </div>
+    <div class="bank-body">
+      <div class="fake-url">🔒 secure-login.securebank-verify.example.demo/session</div>
+      <form id="fake-login-form">
+        <div class="field">
+          <label>Username or Customer ID</label>
+          <input type="text" id="f-user" placeholder="e.g. rahul.sharma" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="f-pass" placeholder="Use a FAKE password only" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>6-digit OTP</label>
+          <input type="text" id="f-otp" placeholder="e.g. 482913" maxlength="6" autocomplete="off">
+        </div>
+        <button type="submit" class="login-btn">Sign In</button>
+      </form>
+      <div class="sim-note">This is a simulated phishing page. No data is transmitted anywhere — the next screen will show you exactly what a real attacker's server would have logged.</div>
+      <a href="#home" class="back-link">← Back to the demo explainer</a>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== FAKE "FREE WIFI" PORTAL VIEW ===================== -->
+<style>
+  #view-wifi{display:none;min-height:calc(100vh - 44px);background:linear-gradient(180deg,#eef9f3,#dff3e7);
+    color:#1b2436;align-items:center;justify-content:center;padding:20px}
+  #view-wifi.active{display:flex}
+  .wifi-card{width:100%;max-width:380px;background:#fff;border-radius:18px;box-shadow:0 20px 50px rgba(20,60,40,.2);
+    overflow:hidden}
+  .wifi-top{background:#0f8a5f;color:#fff;padding:22px 24px 18px;text-align:center}
+  .wifi-logo{width:40px;height:40px;border-radius:10px;background:#fff;color:#0f8a5f;display:inline-flex;
+    align-items:center;justify-content:center;font-weight:900;font-size:20px;margin-bottom:8px}
+  .wifi-top h2{margin:4px 0 2px;font-size:18px}
+  .wifi-top p{margin:0;font-size:12px;opacity:.85}
+  .wifi-signal{font-size:11px;background:rgba(255,255,255,.15);display:inline-block;padding:2px 10px;border-radius:999px;margin-top:8px}
+  .wifi-body{padding:24px}
+  .wifi-body .fake-url{background:#f1f8f4;border:1px solid #dcebe2;color:#6c8a79}
+  .wifi-body .field input{border:1px solid #d7e6dc}
+  .wifi-body .field input:focus{border-color:#0f8a5f}
+  .connect-btn{width:100%;padding:12px;border:none;border-radius:9px;background:#0f8a5f;color:#fff;font-weight:700;
+    font-size:14px;cursor:pointer;margin-top:6px}
+  .connect-btn:hover{background:#0c6e4b}
+  .wifi-perk{display:flex;align-items:center;gap:8px;background:#f1f8f4;border:1px solid #dcebe2;border-radius:9px;
+    padding:9px 12px;font-size:12px;color:#3c5b4b;margin-bottom:16px}
+  .checkbox-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:16px}
+  .checkbox-row input{margin-top:3px}
+  .checkbox-row label{font-size:11px;color:#6c8a79;line-height:1.5}
+</style>
+<div id="view-wifi">
+  <div class="wifi-card">
+    <div class="wifi-top">
+      <div class="wifi-logo">📶</div>
+      <h2>Free Public WiFi</h2>
+      <p>Fictional hotspot — for demo purposes only</p>
+      <div class="wifi-signal">●●●● Excellent signal</div>
+    </div>
+    <div class="wifi-body">
+      <div class="fake-url">🔒 connect.freepublicwifi-portal.example.demo</div>
+      <div class="wifi-perk">🎁 Get <b>60 minutes free</b> — just verify your details to connect</div>
+      <form id="fake-wifi-form">
+        <div class="field">
+          <label>Full name</label>
+          <input type="text" id="w-name" placeholder="e.g. Priya Nair" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Email address</label>
+          <input type="email" id="w-email" placeholder="e.g. priya@example.com" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Mobile number</label>
+          <input type="tel" id="w-phone" placeholder="e.g. 98765 43210" autocomplete="off">
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="w-remember" checked>
+          <label for="w-remember">Remember me on this network &amp; send me offers from partner stores nearby</label>
+        </div>
+        <button type="submit" class="connect-btn">Connect to WiFi</button>
+      </form>
+      <div class="sim-note">This is a simulated WiFi captive portal. No data is transmitted anywhere — the next screen will show you exactly what a real attacker's server would have logged.</div>
+      <a href="#home" class="back-link">← Back to the demo explainer</a>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SPLIT REVEAL: "WHAT THE VICTIM SEES" vs "WHAT WAS LOST" ===================== -->
+<style>
+  #view-reveal{display:none;min-height:calc(100vh - 44px)}
+  #view-reveal.active{display:flex}
+  .split-wrap{display:flex;width:100%;min-height:calc(100vh - 44px)}
+  @media (max-width:760px){.split-wrap{flex-direction:column}}
+
+  .split-left{flex:1;background:linear-gradient(180deg,#eafff2,#d8f7e6);color:#163a28;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center}
+  .split-icon{width:64px;height:64px;border-radius:50%;background:#1fae69;color:#fff;font-size:30px;
+    display:flex;align-items:center;justify-content:center;margin-bottom:18px;box-shadow:0 10px 24px rgba(31,174,105,.3)}
+  .split-left h2{margin:0 0 8px;font-size:22px}
+  .split-left p{margin:0 0 4px;color:#3a5e4c;font-size:14px;max-width:280px;line-height:1.5}
+  .split-left .split-caption{margin-top:22px;font-size:11px;color:#6c8a79;letter-spacing:.3px;text-transform:uppercase;font-weight:700}
+  .split-left .split-sub2{font-size:12px;color:#5c7d6c;margin-top:2px;max-width:260px}
+
+  .split-right{flex:1;background:#070a14;color:var(--text);padding:36px 24px 50px;display:flex;flex-direction:column;
+    align-items:center;overflow-y:auto}
+  .reveal-wrap{width:100%;max-width:480px}
+  .reveal-head{text-align:center;margin-bottom:20px}
+  .reveal-head h2{color:var(--accent);margin:0 0 6px;font-size:20px}
+  .reveal-head p{color:var(--muted);font-size:13px;margin:0}
+  .term{background:#000;border:1px solid #1d2744;border-radius:12px;padding:18px 18px 10px;font-family:"SFMono-Regular",Consolas,monospace;
+    font-size:13px;color:#8be28b;margin-bottom:20px;max-height:260px;overflow:auto}
+  .term .line{margin-bottom:8px}
+  .term .k{color:#4da6ff}
+  .term .v{color:#ffd37a}
+  .explain-grid{display:grid;gap:12px;width:100%}
+  .explain-item{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+  .explain-item b{color:var(--accent2);font-size:13px;display:block;margin-bottom:4px}
+  .explain-item span{color:var(--muted);font-size:13px;line-height:1.5}
+  .reveal-actions{display:flex;gap:10px;margin-top:20px;width:100%}
+  .reveal-actions a{flex:1;text-align:center;padding:11px;border-radius:9px;font-size:13px;font-weight:700;
+    text-decoration:none;border:1px solid var(--border)}
+  .reveal-actions a.primary{background:var(--accent2);color:#071024;border-color:var(--accent2)}
+  .reveal-actions a.ghost{color:var(--text)}
+</style>
+<div id="view-reveal">
+  <div class="split-wrap">
+    <!-- LEFT: exactly what the victim would see in a real attack — nothing alarming -->
+    <div class="split-left">
+      <div class="split-icon">✅</div>
+      <h2 id="split-title">Login successful</h2>
+      <p id="split-sub">Welcome back. Redirecting to your account…</p>
+      <div class="split-caption">This is all a real victim would ever see</div>
+      <div class="split-sub2">No warning, no error — which is exactly why quishing works.</div>
+    </div>
+    <!-- RIGHT: what actually happened, for the class to see -->
+    <div class="split-right">
+      <div class="reveal-wrap">
+        <div class="reveal-head">
+          <h2>🕵️ Meanwhile: this info was just lost</h2>
+          <p>Nothing was sent over the network — this is reconstructed locally to show you the attack's end result.</p>
+        </div>
+        <div class="term" id="term-output"></div>
+        <div class="explain-grid" id="explain-grid"></div>
+        <div class="reveal-actions">
+          <a href="#" id="reveal-try-again" class="ghost">Try again</a>
+          <a href="#home" class="primary">Back to explainer</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  function qEl(id){return document.getElementById(id);}
+  var views = {
+    home: qEl('view-home'),
+    login: qEl('view-login'),
+    wifi: qEl('view-wifi'),
+    reveal: qEl('view-reveal')
+  };
+  var lastScenario = 'bank'; // which flow fed the reveal screen, so "try again" and the explanation match
+
+  function render(){
+    var hash = (location.hash || '#home').replace('#','');
+    if(['login','wifi','reveal'].indexOf(hash) === -1) hash = 'home';
+    views.home.style.display = (hash === 'home') ? 'block' : 'none';
+    views.login.classList.toggle('active', hash === 'login');
+    views.wifi.classList.toggle('active', hash === 'wifi');
+    views.reveal.classList.toggle('active', hash === 'reveal');
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange', render);
+  render();
+
+  // Build QR codes pointing at this page's #login / #wifi views, using the
+  // real current URL so they work wherever the page is actually hosted.
+  function makeQr(elId, hash){
+    try{
+      var targetUrl = location.origin + location.pathname + hash;
+      new QRCode(qEl(elId), {
+        text: targetUrl,
+        width: 160,
+        height: 160,
+        colorDark: '#123a7a',
+        colorLight: '#ffffff'
+      });
+    }catch(e){
+      qEl(elId).innerText = 'QR library failed to load — use the link below instead.';
+    }
+  }
+  makeQr('qrcode', '#login');
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  window.resetForm = function(){
+    qEl('f-user').value = '';
+    qEl('f-pass').value = '';
+    qEl('f-otp').value = '';
+    qEl('w-name').value = '';
+    qEl('w-email').value = '';
+    qEl('w-phone').value = '';
+  };
+
+  qEl('reveal-try-again').addEventListener('click', function(e){
+    e.preventDefault();
+    resetForm();
+    location.hash = (lastScenario === 'wifi') ? '#wifi' : '#login';
+  });
+
+  var EXPLAIN = {
+    bank: [
+      ['Why this works', 'The fake page looked trustworthy and the URL used familiar words ("securebank-verify") instead of the real domain. Most people don’t check the address bar carefully on a phone.'],
+      ['Credential harvesting', 'Your username and password were captured the instant you pressed "Sign In" — before any real login ever happened.'],
+      ['OTP / session theft (QRLJacking-style)', 'A captured OTP can let an attacker complete a real login elsewhere within the code’s short validity window, bypassing 2FA.'],
+      ['Device fingerprinting', 'Even without credentials, a visit alone reveals your browser, OS, screen size, language and approximate timezone — useful for targeting further scams.']
+    ],
+    wifi: [
+      ['Why this works', '"Free WiFi" posters at cafés, airports, trains and events are everywhere, and people are primed to scan without a second thought — the QR code is the whole attack, no hacking required.'],
+      ['The portal itself is the prize', 'A real name, email and phone number — handed over willingly — is already valuable: it can be resold, used for targeted spam, or as the opening message in a more convincing scam later ("Hi Priya, following up on your airport WiFi signup…").'],
+      ['Password reuse risk', 'If a fake portal asks you to "sign in" with an email + password instead of just connecting, many people reuse a password from somewhere else — handing over a real account without realizing it.'],
+      ['You keep browsing like normal', 'Because the portal still "lets you online" afterward, there’s no obvious sign anything happened — which is exactly why these lures work: the victim has no reason to suspect their details were ever captured.']
+    ]
+  };
+
+  function renderExplain(scenario){
+    var html = EXPLAIN[scenario].map(function(pair){
+      return '<div class="explain-item"><b>' + esc(pair[0]) + '</b><span>' + esc(pair[1]) + '</span></div>';
+    }).join('');
+    qEl('explain-grid').innerHTML = html;
+  }
+
+  var SPLIT_LEFT = {
+    bank: {title: 'Login successful', sub: 'Welcome back. Redirecting to your account…'},
+    wifi: {title: 'WiFi connected successfully', sub: 'You now have 60 minutes of free internet. Enjoy your browsing!'}
+  };
+
+  function renderSplitLeft(scenario){
+    var copy = SPLIT_LEFT[scenario];
+    qEl('split-title').textContent = copy.title;
+    qEl('split-sub').textContent = copy.sub;
+  }
+
+  qEl('fake-login-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    lastScenario = 'bank';
+    var user = qEl('f-user').value || '(blank)';
+    var pass = qEl('f-pass').value || '(blank)';
+    var otp = qEl('f-otp').value || '(blank)';
+
+    var now = new Date();
+    var lines = [
+      ['[+] Visitor submitted fake bank login', ''],
+      ['timestamp', now.toLocaleString()],
+      ['username', user],
+      ['password', pass],
+      ['otp_code', otp],
+      ['user_agent', navigator.userAgent],
+      ['platform', navigator.platform || 'unknown'],
+      ['language', navigator.language],
+      ['screen', screen.width + 'x' + screen.height],
+      ['timezone', Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown'],
+      ['lure_vector', 'QR code scanned from poster / sticker / message'],
+      ['exfil_target', 'attacker-controlled server (none here — demo only)']
+    ];
+
+    var html = lines.map(function(pair){
+      if(!pair[1]) return '<div class="line">' + esc(pair[0]) + '</div>';
+      return '<div class="line"><span class="k">' + esc(pair[0]) + ':</span> <span class="v">' + esc(pair[1]) + '</span></div>';
+    }).join('');
+
+    qEl('term-output').innerHTML = html;
+    renderExplain('bank');
+    renderSplitLeft('bank');
+    location.hash = '#reveal';
+  });
+
+  qEl('fake-wifi-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    lastScenario = 'wifi';
+    var name = qEl('w-name').value || '(blank)';
+    var email = qEl('w-email').value || '(blank)';
+    var phone = qEl('w-phone').value || '(blank)';
+    var remember = qEl('w-remember').checked ? 'yes — opted in to partner offers' : 'no';
+
+    var now = new Date();
+    var lines = [
+      ['[+] Visitor "connected" to fake WiFi portal', ''],
+      ['timestamp', now.toLocaleString()],
+      ['full_name', name],
+      ['email', email],
+      ['phone', phone],
+      ['marketing_optin', remember],
+      ['user_agent', navigator.userAgent],
+      ['platform', navigator.platform || 'unknown'],
+      ['language', navigator.language],
+      ['screen', screen.width + 'x' + screen.height],
+      ['timezone', Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown'],
+      ['lure_vector', 'QR code scanned from a "Free WiFi" poster / table tent'],
+      ['exfil_target', 'attacker-controlled server (none here — demo only)']
+    ];
+
+    var html = lines.map(function(pair){
+      if(!pair[1]) return '<div class="line">' + esc(pair[0]) + '</div>';
+      return '<div class="line"><span class="k">' + esc(pair[0]) + ':</span> <span class="v">' + esc(pair[1]) + '</span></div>';
+    }).join('');
+
+    qEl('term-output').innerHTML = html;
+    renderExplain('wifi');
+    renderSplitLeft('wifi');
+    location.hash = '#reveal';
+  });
+})();
+</script>
+
+</body>
+</html>
